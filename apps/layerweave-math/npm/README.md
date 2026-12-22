@@ -29,3 +29,5 @@ layerweave-math
 ```
 
 [使用指南](https://github.com/aceddad/LayerWeave/blob/math-mcp/apps/layerweave-math/docs/usage.md) · [源码](https://github.com/aceddad/LayerWeave/tree/math-mcp/apps/layerweave-math)
+
+本应用基于 LayerWeave 的 `main` 分支开发。

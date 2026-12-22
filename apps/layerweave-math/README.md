@@ -1,29 +1,8 @@
-# LayerWeave Math
+# LayerWeave Math · 源码运行与开发
 
-**0.8.1** · [中文使用指南](docs/usage.md) · [LayerWeave 内核](../../README.md) · [MIT](../../LICENSE)
+[安装与使用](../../README.md) · [English](../../README.en.md) · [使用指南](docs/usage.md) · [示例脚本](examples/) · [MIT](LICENSE)
 
-用层管理题目与项目，在同一页放置文字、LaTeX、Lean 4 源码和行批注。网页与 stdio MCP 服务共用一份本地 SQLite 工作簿。引用图可以从一个引理出发追踪前提或引用者，画布截图可按原图像素反查对象、源码行与箭头。
-
-![自然数求和证明的引用关系](docs/references.png)
-
-## 安装与升级
-
-普通使用者可通过 Python 或 npm 安装。两个包都包含编译好的网页。Windows x64 上使用 Node.js 20+ 时，启动器会自动准备 Python 环境。首次运行需要联网。二选一即可。
-
-| 方式 | 安装与更新 |
-|---|---|
-| Python 3.11+ | `python -m pip install --upgrade layerweave-math` |
-| npm | `npm install -g layerweave-math@latest` |
-
-运行 `layerweave-math` 打开网页，`layerweave-math mcp` 启动 stdio 服务。无需全局安装即可用 `npx --yes layerweave-math@latest` 体验。通过 `layerweave-math path` 查看工作簿位置。Windows 默认保存在用户的 `%LOCALAPPDATA%\LayerWeave\Math` 下，更新不会覆盖笔记。已有工作簿请在网页和 MCP 两处使用相同的 `--db` 绝对路径或设置 `LAYERWEAVE_MATH_DB`。
-
-```toml
-[mcp_servers.layerweave_math]
-command = "layerweave-math"
-args = ["mcp"]
-```
-
-开发者可以按以下步骤从源码构建。
+本应用基于 LayerWeave 的 `main` 分支开发。安装已发布的 npm 或 PyPI 包即可使用网页和 MCP 服务。以下步骤供需要从源码构建或修改应用的开发者使用。
 
 ## 从源码运行
 
@@ -75,4 +54,4 @@ uv pip install --python .venv/Scripts/python.exe -e .
 npm.cmd --prefix web test
 ```
 
-网页开发服务器使用 `npm.cmd --prefix web run dev`，将 API 代理至本机 8791 端口。浏览器回归使用临时工作簿。构建发行包前先构建网页，再运行 `uv build --wheel`。应用源码、内核和测试分别位于 [src/layerweave_math](src/layerweave_math/)、[仓库根目录](../../) 和 [tests](tests/)。
+网页开发服务器使用 `npm.cmd --prefix web run dev`，将 API 代理至本机 8791 端口。浏览器回归使用临时工作簿。构建发行包前先构建网页，再运行 `uv build --wheel`。[应用源码](src/layerweave_math/) · [前端](web/src/) · [测试](tests/)

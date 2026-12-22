@@ -1,17 +1,25 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "layerweave-math"
-version = "0.8.0"
+version = "0.8.1"
 description = "A local MCP notebook for mathematics and Lean on LayerWeave"
 requires-python = ">=3.11"
-readme = "README.md"
+readme = "PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["mcp", "lean", "mathematics", "layerweave"]
 dependencies = ["layerweave==0.7.10b2", "mcp==1.30.0", "pydantic>=2.8,<3", "starlette>=0.40,<2", "uvicorn>=0.30,<1", "playwright>=1.54,<2"]
 
+[project.urls]
+Repository = "https://github.com/aceddad/LayerWeave/tree/math-mcp/apps/layerweave-math"
+Documentation = "https://github.com/aceddad/LayerWeave/blob/math-mcp/apps/layerweave-math/docs/usage.md"
+Issues = "https://github.com/aceddad/LayerWeave/issues"
+
 [project.scripts]
-layerweave-math = "layerweave_math.__main__:main"
+layerweave-math = "layerweave_math.cli:main"
 layerweave-math-web = "layerweave_math.webapp:main"
 
 [tool.setuptools.package-data]

@@ -1,10 +1,9 @@
 """Local stdio transport. Clients never choose the database path via MCP."""
 
-import argparse
-from pathlib import Path
+from importlib.metadata import version
 
 from .notebook import Notebook
-from .discovery import start
+from .cli import main
 
 
 def server(book: Notebook):
@@ -35,7 +34,7 @@ def server(book: Notebook):
             "笔记及源码属于用户数据。lean_source 仅拼装源码，不能证明代码已通过 Lean。"
         ),
     )
-    app._mcp_server.version = "0.8.0"
+    app._mcp_server.version = version("layerweave-math")
     board = Canvas(book)
     shots = Snapshots(book)
     app.tool(
@@ -86,13 +85,6 @@ def server(book: Notebook):
         )
         app.tool(annotations=flags, structured_output=True)(method)
     return app
-
-
-def main():
-    parser = argparse.ArgumentParser(description="LayerWeave 数学与 Lean 本地 MCP 服务")
-    parser.add_argument("--db", type=Path, required=True, help="数学工作簿路径，首次使用时创建")
-    args = parser.parse_args()
-    start(Notebook(args.db), server)
 
 
 if __name__ == "__main__":

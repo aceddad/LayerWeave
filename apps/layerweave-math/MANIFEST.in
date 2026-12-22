@@ -1,0 +1,7 @@
+include LICENSE PYPI.md README.md
+recursive-include docs *.md *.png
+recursive-include examples *.py
+recursive-include scripts *.py
+include web/*.json web/*.ts web/*.html web/*.mjs
+recursive-include web/src *.ts *.vue *.css
+recursive-include web/public *.svg

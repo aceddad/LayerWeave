@@ -147,15 +147,21 @@ def create_app(db: Path, sample: Path | None = None):
 
 def main():
     parser = argparse.ArgumentParser(description="启动本地 LayerWeave Math 工作簿")
-    parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--db", type=Path)
     parser.add_argument("--sample", type=Path, help="独立示例数据库，仅在首次打开时填入例题")
     parser.add_argument("--port", type=int, default=8791)
     parser.add_argument("--open", action="store_true", help="启动后打开浏览器")
     args = parser.parse_args()
-    app = create_app(args.db, args.sample)
-    if args.open:
-        threading.Timer(1.3, webbrowser.open, args=(f"http://127.0.0.1:{args.port}/",)).start()
-    uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
+    from .cli import ensure_book
+
+    serve(ensure_book(args.db), args.sample, args.port, args.open)
+
+
+def serve(db, sample, port, open_browser):
+    app = create_app(db, sample)
+    if open_browser:
+        threading.Timer(1.3, webbrowser.open, args=(f"http://127.0.0.1:{port}/",)).start()
+    uvicorn.run(app, host="127.0.0.1", port=port, access_log=False)
 
 
 if __name__ == "__main__":

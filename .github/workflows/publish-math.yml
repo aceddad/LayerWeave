@@ -1,0 +1,76 @@
+name: Publish LayerWeave Math
+
+on:
+  push:
+    tags: ["math-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-math-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.repository == 'aceddad/LayerWeave'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/layerweave-math
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Build the web application
+        run: |
+          npm --prefix web ci --no-audit --no-fund
+          npm --prefix web run build
+      - name: Build and check Python distributions
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python scripts/distributions.py --tag "$GITHUB_REF_NAME"
+          python -m pip install dist/*.whl
+          layerweave-math --version
+          python -I -X utf8 -m unittest discover -s tests -p test_launcher.py
+          python -I -X utf8 -m unittest discover -s tests -p test_stdio.py
+      - name: Pack the matching npm launcher
+        run: |
+          mkdir npm-dist
+          cd npm
+          npm pack --pack-destination ../npm-dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: math-python
+          path: apps/layerweave-math/dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: math-npm
+          path: apps/layerweave-math/npm-dist/*.tgz
+          if-no-files-found: error
+
+  pypi:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: math-python
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          print-hash: true

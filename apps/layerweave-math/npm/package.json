@@ -1,0 +1,50 @@
+{
+  "name": "layerweave-math",
+  "version": "0.8.1",
+  "description": "Local mathematics and Lean 4 notebook, reference diagrams and stdio MCP server",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "layerweave-math": "bin/layerweave-math.mjs"
+  },
+  "files": [
+    "bin",
+    "wheel/*.whl",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node check-package.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "dependencies": {
+    "layerweave": "0.7.10-beta.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aceddad/LayerWeave.git",
+    "directory": "apps/layerweave-math/npm"
+  },
+  "homepage": "https://github.com/aceddad/LayerWeave/tree/math-mcp/apps/layerweave-math",
+  "bugs": {
+    "url": "https://github.com/aceddad/LayerWeave/issues"
+  },
+  "keywords": [
+    "mcp",
+    "lean",
+    "math",
+    "layerweave"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

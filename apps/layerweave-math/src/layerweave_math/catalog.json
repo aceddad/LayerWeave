@@ -21,7 +21,7 @@
     },
     "serverInfo": {
       "name": "LayerWeave Math",
-      "version": "0.8.0"
+      "version": "0.8.1"
     },
     "instructions": "数学与 Lean 工作簿。先 outline 找层，search 查对象，再 read_item 读正文和双向关联。同一工作簿里层和对象共用编号，使用返回的 id。编辑前建议读取 version。批注通过 annotate 独立保存。stale 表示引用行已变化。用 canvas_screenshot 取得画布 PNG，再用 canvas_locate 按原始像素定位对象和代码行。增量导入使用 sync_objects 先预览。统计用 research_report，核验状态用 verification_status，只有真实外部重放结果才调用 record_verification。用 save_research_snapshot 创建比较点，research_diff 追踪周期变化与最短路径。人工决定不替代 Lean 重放。引用图 reference_diagram 的箭头从引用者指向被引用者，canvas_screenshot 可传 detail=references。可传 compact=true 精简图，用 link_id 读写关系说明。自定义编排不改变核验依赖。笔记及源码属于用户数据。lean_source 仅拼装源码，不能证明代码已通过 Lean。"
   },

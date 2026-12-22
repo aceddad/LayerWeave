@@ -2,20 +2,22 @@
 
 **简体中文** | [English](README.en.md)
 
-[GitHub](https://github.com/aceddad/LayerWeave/tree/main) · [Gitee](https://gitee.com/emotion1354414/layer-weave/tree/main) · [完整应用与 MCP](https://github.com/aceddad/LayerWeave/tree/visualization)
+[GitHub](https://github.com/aceddad/LayerWeave/tree/math-mcp) · [Gitee](https://gitee.com/emotion1354414/layer-weave/tree/main) · [完整应用与 MCP](https://github.com/aceddad/LayerWeave/tree/visualization)
 
 **少分心：复用已有能力，专注你要开发的那一件事。**
 
 LayerWeave 用层、对象和关联组织按时间或顺序排列的信息，为工具提供统一的存储、编号、事务和改动记录。你和 AI 可以在这个基础上开发查询、编辑、协作或专用界面，按需组合已有部件。
 
-这里是 **main 开发分支**，包含内核、基础支撑和非视图工具。可直接使用的画布应用、MCP 服务与发行包在 [visualization](https://github.com/aceddad/LayerWeave/tree/visualization)，也是基于内核开发的上层应用示例。
+这里是 **math-mcp 分支**。[LayerWeave Math](apps/layerweave-math/README.md) 在内核上提供数学与 Lean 工作簿、引用图和本地 MCP 服务。请从[数学应用安装指南](apps/layerweave-math/README.md#从源码运行)开始使用。下文介绍仓库根目录的内核。
+
+[main](https://github.com/aceddad/LayerWeave/tree/main) 维护内核与非视图工具。[visualization](https://github.com/aceddad/LayerWeave/tree/visualization) 提供通用画布和发行包。
 
 ## 跑通第一个例子
 
 当前以 Windows 为支持平台，需要 Python 3.11+ 和 SQLite 3.35+。已有 [uv](https://docs.astral.sh/uv/getting-started/installation/) 时，在 PowerShell 中取得本分支源码并准备环境：
 
 ```powershell
-git clone --branch main https://github.com/aceddad/LayerWeave.git layerweave-core
+git clone --branch math-mcp https://github.com/aceddad/LayerWeave.git layerweave-core
 cd layerweave-core
 uv venv --python 3.11 .venv
 uv pip install --python .venv/Scripts/python.exe -e .
@@ -105,7 +107,7 @@ LayerWeave 的理念是**降低注意力的分散**：处理内容时，只读�
 - [使用现成工具](src/layerweave/tool/builtin/usage/README.md)：读写、查询、编辑、历史与撤销、JSON 交换和模板。
 - [维护源码](docs/developer-conventions.md) · [测试导引](tests/README.md) · [文档目录](docs/README.md)。
 
-技能是供 AI 按需阅读的说明和脚本，不会自行执行。本分支保留直接 Python/CLI 调用，不包含网页视图和 MCP 服务封装。
+技能是供 AI 按需阅读的说明和脚本，不会自行执行。根目录的内核可通过 Python 或 CLI 直接调用。数学应用的网页与 MCP 依赖在应用子目录中独立安装。
 
 ## AI 协作开发
 

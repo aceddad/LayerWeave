@@ -1,0 +1,17 @@
+/.venv/
+/data/
+/scratch/
+/output/
+/build/
+/dist/
+/.ruff_cache/
+/web/node_modules/
+/src/layerweave_math/static/
+*.sqlite*
+*.db
+*.db-*
+*.whl
+*.zip
+*.log
+.env
+.env.*

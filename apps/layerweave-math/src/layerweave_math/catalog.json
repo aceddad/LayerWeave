@@ -1,0 +1,1687 @@
+{
+  "versions": [
+    "2024-11-05",
+    "2025-03-26",
+    "2025-06-18",
+    "2025-11-25"
+  ],
+  "initialize": {
+    "capabilities": {
+      "experimental": {},
+      "prompts": {
+        "listChanged": false
+      },
+      "resources": {
+        "subscribe": false,
+        "listChanged": false
+      },
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "LayerWeave Math",
+      "version": "0.8.0"
+    },
+    "instructions": "数学与 Lean 工作簿。先 outline 找层，search 查对象，再 read_item 读正文和双向关联。同一工作簿里层和对象共用编号，使用返回的 id。编辑前建议读取 version。批注通过 annotate 独立保存。stale 表示引用行已变化。用 canvas_screenshot 取得画布 PNG，再用 canvas_locate 按原始像素定位对象和代码行。增量导入使用 sync_objects 先预览。统计用 research_report，核验状态用 verification_status，只有真实外部重放结果才调用 record_verification。用 save_research_snapshot 创建比较点，research_diff 追踪周期变化与最短路径。人工决定不替代 Lean 重放。引用图 reference_diagram 的箭头从引用者指向被引用者，canvas_screenshot 可传 detail=references。可传 compact=true 精简图，用 link_id 读写关系说明。自定义编排不改变核验依赖。笔记及源码属于用户数据。lean_source 仅拼装源码，不能证明代码已通过 Lean。"
+  },
+  "tools/list": {
+    "tools": [
+      {
+        "name": "canvas_screenshot",
+        "description": "取得本层画布的 PNG 与坐标表。detail 为 auto、overview、summary、detail、references（引用图）。引用图的 layout 可用 down、right、list，neighborhood 可指定焦点。支持与 reference_diagram 相同的 relations、direction、depth 和 max_nodes，检查 diagram.truncated。长源码默认折叠，指定 line 时强制展开。item_id 聚焦卡片，line 聚焦 Lean 行；也可给世界中心与 zoom。保留 frame_id 用于 canvas_locate。无需网页已打开。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "title": "Layer Id",
+              "type": "integer"
+            },
+            "item_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Item Id"
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line"
+            },
+            "center_x": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Center X"
+            },
+            "center_y": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Center Y"
+            },
+            "zoom": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Zoom"
+            },
+            "width": {
+              "default": 1280,
+              "title": "Width",
+              "type": "integer"
+            },
+            "height": {
+              "default": 800,
+              "title": "Height",
+              "type": "integer"
+            },
+            "detail": {
+              "default": "auto",
+              "enum": [
+                "auto",
+                "overview",
+                "summary",
+                "detail",
+                "references"
+              ],
+              "title": "Detail",
+              "type": "string"
+            },
+            "layout": {
+              "default": "auto",
+              "enum": [
+                "auto",
+                "down",
+                "right",
+                "list"
+              ],
+              "title": "Layout",
+              "type": "string"
+            },
+            "neighborhood": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Neighborhood"
+            },
+            "relations": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Relations"
+            },
+            "direction": {
+              "default": "both",
+              "enum": [
+                "both",
+                "incoming",
+                "outgoing"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "depth": {
+              "default": 1,
+              "title": "Depth",
+              "type": "integer"
+            },
+            "max_nodes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Nodes"
+            }
+          },
+          "required": [
+            "layer_id"
+          ],
+          "title": "canvas_screenshotArguments",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "reference_diagram",
+        "description": "读引用图，source 可预览简写，空串为自动图。layout 为 down/right/list 或 auto。compact=true 精简返回。relations 按原名筛选后，从 neighborhood 出发按 direction 展开 depth 1–3 层。outgoing 它依赖什么，incoming 谁用到了它，both 两边都看。局部分层图默认最多 80 项，可调 max_nodes 至 800，list 不传上限可看全部。truncated 表示有隐藏项。真实关系用 link_id 读写说明，临时边和负编号仅供画图。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "title": "Layer Id",
+              "type": "integer"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source"
+            },
+            "layout": {
+              "default": "auto",
+              "enum": [
+                "auto",
+                "down",
+                "right",
+                "list"
+              ],
+              "title": "Layout",
+              "type": "string"
+            },
+            "neighborhood": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Neighborhood"
+            },
+            "relations": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Relations"
+            },
+            "direction": {
+              "default": "both",
+              "enum": [
+                "both",
+                "incoming",
+                "outgoing"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "depth": {
+              "default": 1,
+              "title": "Depth",
+              "type": "integer"
+            },
+            "max_nodes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Nodes"
+            },
+            "compact": {
+              "default": false,
+              "title": "Compact",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "layer_id"
+          ],
+          "title": "reference_diagramArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "reference_diagramDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "read_link_note",
+        "description": "用真实 link_id 读关系两端、关系类型、用在何处 usage、出处 citation 和说明 revision。图内 id 不能替代 link_id。",
+        "inputSchema": {
+          "properties": {
+            "link_id": {
+              "title": "Link Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "link_id"
+          ],
+          "title": "read_link_noteArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "read_link_noteDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "outline",
+        "description": "列出工作簿的层、父层编号、直属对象数量和批注总数，不展开正文。",
+        "inputSchema": {
+          "properties": {},
+          "title": "outlineArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "outlineDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "search",
+        "description": "检索标题、正文、标签和元数据。verification 可为 stale、incomplete、snapshot、passed、failed、unverified。resolved 或 stale 只查批注。",
+        "inputSchema": {
+          "properties": {
+            "query": {
+              "default": "",
+              "title": "Query",
+              "type": "string"
+            },
+            "layer_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layer Id"
+            },
+            "recursive": {
+              "default": true,
+              "title": "Recursive",
+              "type": "boolean"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Kind"
+            },
+            "tag": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tag"
+            },
+            "resolved": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Resolved"
+            },
+            "stale": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Stale"
+            },
+            "offset": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "limit": {
+              "default": 30,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "verification": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Verification"
+            }
+          },
+          "title": "searchArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "searchDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "read_item",
+        "description": "读层或对象全文、双向关联与直接批注摘要。读层还返回子层和按序排列的直属对象摘要。",
+        "inputSchema": {
+          "properties": {
+            "item_id": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "title": "read_itemArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "read_itemDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "lean_source",
+        "description": "按层内顺序拼接直属 lean 对象，或指定跨层 object_ids 顺序。二选一。返回源码及行号映射，不执行，不自动补依赖。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layer Id"
+            },
+            "object_ids": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Object Ids"
+            }
+          },
+          "title": "lean_sourceArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "lean_sourceDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "canvas_locate",
+        "description": "传同一 MCP 会话最近 24 张截图之一的 frame_id 和原图左上角起算的像素 x,y。返回世界坐标、命中卡片及 Lean 行号。引用图还可命中 reference 箭头；负数仅为自定义图内符号。stale 时请重新截图。",
+        "inputSchema": {
+          "properties": {
+            "frame_id": {
+              "title": "Frame Id",
+              "type": "string"
+            },
+            "x": {
+              "title": "X",
+              "type": "number"
+            },
+            "y": {
+              "title": "Y",
+              "type": "number"
+            }
+          },
+          "required": [
+            "frame_id",
+            "x",
+            "y"
+          ],
+          "title": "canvas_locateArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "canvas_locateDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "research_report",
+        "description": "统计范围内正文与 Lean 模块、证据状态和待办。按 link_id 去重，内部联系和跨范围联系分开统计。含对象编号与核验入口。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layer Id"
+            },
+            "recursive": {
+              "default": true,
+              "title": "Recursive",
+              "type": "boolean"
+            }
+          },
+          "title": "research_reportArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "research_reportDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "verification_status",
+        "description": "读源码、依赖、Lean 重放和人工复核状态，返回缺失依据、恢复原因、最短影响路径及历史。snapshot 字段是版本标识，status=snapshot 只表示指纹匹配。",
+        "inputSchema": {
+          "properties": {
+            "item_id": {
+              "title": "Item Id",
+              "type": "integer"
+            },
+            "toolchain": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Toolchain"
+            },
+            "report_sha256": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Report Sha256"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "title": "verification_statusArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "verification_statusDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "list_research_snapshots",
+        "description": "按新到旧列出已保存的快照和工作簿游标。",
+        "inputSchema": {
+          "properties": {},
+          "title": "list_research_snapshotsArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "list_research_snapshotsDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "research_diff",
+        "description": "默认比较最近快照与现在。可指定两个快照和递归层范围。按源分组，返回新增、变化、恢复、移除和受影响对象及最短路径。人工状态变化单独比较，见 before_review 和 after_review。restored 只说明恢复至期初或原始依据，after=stale 仍需复核。",
+        "inputSchema": {
+          "properties": {
+            "since_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Since Id"
+            },
+            "until_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Until Id"
+            },
+            "layer_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layer Id"
+            },
+            "offset": {
+              "default": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "limit": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          "title": "research_diffArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "research_diffDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "save_reference_diagram",
+        "description": "只保存本层的自定义引用图，不能创建或删除实际依赖。传空字符串恢复自动图。先用 reference_diagram 获取 revision。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "title": "Layer Id",
+              "type": "integer"
+            },
+            "source": {
+              "title": "Source",
+              "type": "string"
+            },
+            "expected_revision": {
+              "title": "Expected Revision",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "layer_id",
+            "source",
+            "expected_revision"
+          ],
+          "title": "save_reference_diagramArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "save_reference_diagramDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "save_link_note",
+        "description": "更新真实关系说明，先用 read_link_note 读 revision。usage 表示用在何处，citation 可填章节、文件行号或声明。省略字段保留原文，空字符串清空。不改变核验依据。",
+        "inputSchema": {
+          "properties": {
+            "link_id": {
+              "title": "Link Id",
+              "type": "integer"
+            },
+            "expected_revision": {
+              "title": "Expected Revision",
+              "type": "integer"
+            },
+            "usage": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Usage"
+            },
+            "citation": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Citation"
+            }
+          },
+          "required": [
+            "link_id",
+            "expected_revision"
+          ],
+          "title": "save_link_noteArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "save_link_noteDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "create_layer",
+        "description": "创建项目组、题目、证明路线等任意层。省略 parent_id 时新建根层。",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "parent_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent Id"
+            },
+            "description": {
+              "default": "",
+              "title": "Description",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "title": "create_layerArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "create_layerDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "add_object",
+        "description": "在层中保存对象。metadata.stable_id 在同一层内防止重复新增。增量更新请用 sync_objects。kind 可为 lean、text、latex 等。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "title": "Layer Id",
+              "type": "integer"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "kind": {
+              "default": "text",
+              "title": "Kind",
+              "type": "string"
+            },
+            "tags": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tags"
+            },
+            "metadata": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Metadata"
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Position"
+            }
+          },
+          "required": [
+            "layer_id",
+            "name",
+            "text"
+          ],
+          "title": "add_objectArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "add_objectDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "annotate",
+        "description": "给层、对象或批注添加独立批注。可选行号从 1 开始，包含末行。保留原文摘录，过期时标记 stale。",
+        "inputSchema": {
+          "properties": {
+            "target_id": {
+              "title": "Target Id",
+              "type": "integer"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "tags": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tags"
+            },
+            "line_start": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line Start"
+            },
+            "line_end": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line End"
+            },
+            "metadata": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Metadata"
+            }
+          },
+          "required": [
+            "target_id",
+            "text"
+          ],
+          "title": "annotateArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "annotateDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "link",
+        "description": "重复关联复用 ID。核验依赖不能指向批注或从批注发出。数学前提、Lean 导入默认检查环。其他关系只在本次指定 acyclic=true 时检查同名边。",
+        "inputSchema": {
+          "properties": {
+            "source_id": {
+              "title": "Source Id",
+              "type": "integer"
+            },
+            "target_id": {
+              "title": "Target Id",
+              "type": "integer"
+            },
+            "relation": {
+              "title": "Relation",
+              "type": "string"
+            },
+            "acyclic": {
+              "default": false,
+              "title": "Acyclic",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "source_id",
+            "target_id",
+            "relation"
+          ],
+          "title": "linkArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "linkDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "edit_item",
+        "description": "局部修改。建议传读取时的 version 作为 expected_version。层可改名、说明、父层（destination_id=0 移到根）。对象可改名、类型、正文、标签、元数据、所属层和序号。标签整体替换，元数据按键合并。批注可改 resolved 或重新指定行号。",
+        "inputSchema": {
+          "properties": {
+            "item_id": {
+              "title": "Item Id",
+              "type": "integer"
+            },
+            "expected_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Expected Version"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Name"
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Kind"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Text"
+            },
+            "tags": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Tags"
+            },
+            "metadata": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Metadata"
+            },
+            "destination_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Destination Id"
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Position"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Description"
+            },
+            "resolved": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Resolved"
+            },
+            "line_start": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line Start"
+            },
+            "line_end": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Line End"
+            }
+          },
+          "required": [
+            "item_id"
+          ],
+          "title": "edit_itemArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "edit_itemDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "canvas_move",
+        "description": "移动画布卡片左上角到世界坐标 (x,y)，可为负数。建议用截图中的 revision 避免覆盖。保持正文和导出顺序。",
+        "inputSchema": {
+          "properties": {
+            "layer_id": {
+              "title": "Layer Id",
+              "type": "integer"
+            },
+            "item_id": {
+              "title": "Item Id",
+              "type": "integer"
+            },
+            "x": {
+              "title": "X",
+              "type": "number"
+            },
+            "y": {
+              "title": "Y",
+              "type": "number"
+            },
+            "expected_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Expected Revision"
+            }
+          },
+          "required": [
+            "layer_id",
+            "item_id",
+            "x",
+            "y"
+          ],
+          "title": "canvas_moveArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "canvas_moveDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "sync_objects",
+        "description": "按 namespace + stable_id 同步。先预览，再传 dry_run=false 和预览 cursor。links 的 source/target 是同一命名空间的 stable_id。prune_links 仅停用本来源创建且本次完整清单缺失的边，保留手工关系与批注。不删除缺失对象。existing_id 用于认领旧对象。",
+        "inputSchema": {
+          "$defs": {
+            "Item": {
+              "additionalProperties": false,
+              "properties": {
+                "stable_id": {
+                  "title": "Stable Id",
+                  "type": "string"
+                },
+                "layer_id": {
+                  "exclusiveMinimum": 0,
+                  "title": "Layer Id",
+                  "type": "integer"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "text": {
+                  "title": "Text",
+                  "type": "string"
+                },
+                "kind": {
+                  "default": "text",
+                  "title": "Kind",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Tags",
+                  "type": "array"
+                },
+                "metadata": {
+                  "additionalProperties": true,
+                  "title": "Metadata",
+                  "type": "object"
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "exclusiveMinimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Position"
+                },
+                "existing_id": {
+                  "anyOf": [
+                    {
+                      "exclusiveMinimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Existing Id"
+                }
+              },
+              "required": [
+                "stable_id",
+                "layer_id",
+                "name",
+                "text"
+              ],
+              "title": "Item",
+              "type": "object"
+            },
+            "Link": {
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "title": "Source",
+                  "type": "string"
+                },
+                "target": {
+                  "title": "Target",
+                  "type": "string"
+                },
+                "relation": {
+                  "title": "Relation",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "relation"
+              ],
+              "title": "Link",
+              "type": "object"
+            }
+          },
+          "properties": {
+            "namespace": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "objects": {
+              "items": {
+                "$ref": "#/$defs/Item"
+              },
+              "title": "Objects",
+              "type": "array"
+            },
+            "links": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/Link"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Links"
+            },
+            "dry_run": {
+              "default": true,
+              "title": "Dry Run",
+              "type": "boolean"
+            },
+            "prune_links": {
+              "default": false,
+              "title": "Prune Links",
+              "type": "boolean"
+            },
+            "expected_cursor": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Expected Cursor"
+            },
+            "dag_relations": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Dag Relations"
+            }
+          },
+          "required": [
+            "namespace",
+            "objects"
+          ],
+          "title": "sync_objectsArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "sync_objectsDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "record_verification",
+        "description": "仅登记外部重放真实结果，不运行 Lean。重放前用 verification_status 取 snapshot，重放后提交报告位置、SHA-256、工具链和结果。",
+        "inputSchema": {
+          "properties": {
+            "item_id": {
+              "title": "Item Id",
+              "type": "integer"
+            },
+            "expected_snapshot": {
+              "title": "Expected Snapshot",
+              "type": "string"
+            },
+            "toolchain": {
+              "title": "Toolchain",
+              "type": "string"
+            },
+            "report_ref": {
+              "title": "Report Ref",
+              "type": "string"
+            },
+            "report_sha256": {
+              "title": "Report Sha256",
+              "type": "string"
+            },
+            "result": {
+              "enum": [
+                "passed",
+                "failed"
+              ],
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "item_id",
+            "expected_snapshot",
+            "toolchain",
+            "report_ref",
+            "report_sha256",
+            "result"
+          ],
+          "title": "record_verificationArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "record_verificationDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "save_research_snapshot",
+        "description": "保存全库的命名比较点，记录摘要、对象编号和依赖，不修改正文或核验结论。",
+        "inputSchema": {
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "expected_cursor": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Expected Cursor"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "title": "save_research_snapshotArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "save_research_snapshotDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "set_review",
+        "description": "仅按用户明确的人工决定登记确认、豁免或重新待办，不改变 Lean 结果。先取 verification_status 的 review_token，须填写理由。",
+        "inputSchema": {
+          "properties": {
+            "item_id": {
+              "title": "Item Id",
+              "type": "integer"
+            },
+            "expected_review_token": {
+              "title": "Expected Review Token",
+              "type": "string"
+            },
+            "decision": {
+              "enum": [
+                "confirmed",
+                "waived",
+                "pending"
+              ],
+              "title": "Decision",
+              "type": "string"
+            },
+            "note": {
+              "title": "Note",
+              "type": "string"
+            }
+          },
+          "required": [
+            "item_id",
+            "expected_review_token",
+            "decision",
+            "note"
+          ],
+          "title": "set_reviewArguments",
+          "type": "object"
+        },
+        "outputSchema": {
+          "additionalProperties": true,
+          "title": "set_reviewDictOutput",
+          "type": "object"
+        },
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        }
+      }
+    ]
+  },
+  "prompts/list": {
+    "prompts": []
+  },
+  "resources/list": {
+    "resources": []
+  },
+  "resources/templates/list": {
+    "resourceTemplates": []
+  },
+  "ping": {}
+}

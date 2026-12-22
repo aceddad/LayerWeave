@@ -2,20 +2,22 @@
 
 [简体中文](README.md) | **English**
 
-[GitHub](https://github.com/aceddad/LayerWeave/tree/main) · [Gitee](https://gitee.com/emotion1354414/layer-weave/tree/main) · [Complete application and MCP](https://github.com/aceddad/LayerWeave/tree/visualization)
+[GitHub](https://github.com/aceddad/LayerWeave/tree/math-mcp) · [Gitee](https://gitee.com/emotion1354414/layer-weave/tree/main) · [Complete application and MCP](https://github.com/aceddad/LayerWeave/tree/visualization)
 
 **Fewer distractions: reuse the groundwork and focus on the feature you are building.**
 
 LayerWeave organizes information by time or sequence using layers, objects, and relationships. It provides shared storage, IDs, transactions, and change records so you and your agents can build queries, editors, collaboration tools, or specialized interfaces from reusable parts.
 
-This is the **main development branch**, containing the kernel, support layer, and non-visual tools. The ready-to-use canvas application, MCP server, and release packages are on [visualization](https://github.com/aceddad/LayerWeave/tree/visualization), which also demonstrates an application built on the kernel.
+This is the **math-mcp branch**. [LayerWeave Math](apps/layerweave-math/README.md) adds a local mathematics and Lean notebook, reference diagrams and a stdio MCP server. The [application guide](apps/layerweave-math/README.md) includes setup commands and an MCP configuration example. The rest of this page covers the kernel.
+
+[main](https://github.com/aceddad/LayerWeave/tree/main) contains the kernel and non-visual tools. [visualization](https://github.com/aceddad/LayerWeave/tree/visualization) provides the general-purpose canvas and release packages.
 
 ## Run your first example
 
 Windows is the currently supported platform. The code needs Python 3.11+ and SQLite 3.35+. With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, get this branch and prepare an environment in PowerShell:
 
 ```powershell
-git clone --branch main https://github.com/aceddad/LayerWeave.git layerweave-core
+git clone --branch math-mcp https://github.com/aceddad/LayerWeave.git layerweave-core
 cd layerweave-core
 uv venv --python 3.11 .venv
 uv pip install --python .venv/Scripts/python.exe -e .
@@ -105,7 +107,7 @@ Use the existing help to discover commands and examples, or inspect layer and ob
 - [Using existing tools](src/layerweave/tool/builtin/usage/README.md): reading, writing, querying, editing, history, undo, JSON exchange, and templates.
 - [Source development](docs/developer-conventions.md) · [Testing](tests/README.md) · [Documentation index](docs/README.md).
 
-Skills are instructions and scripts for an AI to read as needed; they do not run on their own. This branch provides direct Python/CLI access without the web view or MCP server packaging. Example content, CLI/help descriptions, and detailed guides are currently in Chinese; machine-readable names are unchanged.
+Skills are instructions and scripts for an AI to read as needed; they do not run on their own. The root package provides direct Python and CLI access. The math app has a separate installation for its web UI and MCP server. Example content, CLI/help descriptions, and detailed guides are currently in Chinese; machine-readable names are unchanged.
 
 ## AI-assisted development
 

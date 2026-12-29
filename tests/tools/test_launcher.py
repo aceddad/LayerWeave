@@ -123,6 +123,17 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("comic-creation", output.getvalue())
         self.assertFalse(self.folder.exists())
 
+    def test_diagram_delegates_without_starting_a_view(self):
+        import sys
+        old = sys.argv
+        with redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["diagram", "read", "--source", "A -->|认识| B", "--compact"]), 0)
+        self.assertIs(sys.argv, old)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan["edges"][0]["relation"], "认识")
+        self.assertIsNone(plan["edges"][0]["bind_id"])
+        self.assertNotIn("x", plan["nodes"][0])
+
     def test_cli_mcp_reuses_parser_and_restores_argv(self):
         import sys
         old = sys.argv

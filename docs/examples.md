@@ -10,6 +10,7 @@
 | 视图复用层编号、自定义发号簇和原身份恢复 | [numbering.py](../examples/numbering.py) |
 | 多个工具一次提交、失败回滚与领号反馈 | [composition.py](../examples/composition.py) |
 | 稳定键同步、增量刷新和关联阅读 | [sync_and_refresh.py](../examples/sync_and_refresh.py) |
+| 从真实关联生成图、加入临时节点、保存并重开 Data 草图 | [diagram.py](../examples/diagram.py) |
 | JSON 模板、导出编辑、复制与撤销 | [exchange.py](../examples/exchange.py) |
 | 逻辑引用、状态随复制换号与已读进度跳过 | [logical_references.py](../examples/logical_references.py) |
 | 基础 CRUD 与事务日志 | [crud.py](../examples/crud.py) |

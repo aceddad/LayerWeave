@@ -9,6 +9,7 @@
 - [使用入口](../src/layerweave/tool/builtin/usage/README.md)：从任务选择工具，按需查询命令与配置 help。
 - [MCP 接入](../src/layerweave/tool/builtin/shared/mcp/README.md)：stdio 启动、直接 JSON、常用独立入口与技能材料。
 - [JSON 导入导出](../src/layerweave/tool/builtin/usage/exchange/README.md)：批量写回、复制和场景模板。
+- [关系编排](../src/layerweave/tool/builtin/usage/diagram/README.md) 可以离线试排简写，也可将已有层和对象的关联排成图。
 - [视图](../src/layerweave/tool/builtin/view/README.md)：画布、批注、截图与选装插件。
 - [技能与外部服务](../src/layerweave/tool/README.md)：查找技能、连接信息与输出目录。
 - [Python 示例](examples.md)：可运行的接口调用示例。
@@ -18,6 +19,7 @@
 ## 开发自己的扩展
 
 - [扩展指南](build-with-layerweave/README.md)：选择数据组织与工具组合方式，也包含 MCP 组件目录、声明服务和 project 分区技巧。
+- 从 Math 工作簿学习如何用同一份内容组织[自由画布](build-with-layerweave/08-canvas.md)、[引用说明](build-with-layerweave/09-relation-notes.md)和[变更复查](build-with-layerweave/10-change-impact.md)。
 - [基础 API](../src/layerweave/support/API.md)：读取、写入、事务和实例装配。
 - [内部工具开发](../src/layerweave/tool/builtin/developer/README.md)：新增工具、封装与配置。
 - [视图插件](../src/layerweave/tool/builtin/view/PLUGINS.md)：独立页面、侧栏与发布协议。

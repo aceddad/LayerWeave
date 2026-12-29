@@ -49,6 +49,9 @@ with patch('layerweave.tool.builtin.view.server.serve') as serve, redirect_stdou
     assert main(['view',str(work),'--no-browser'])==0
     assert serve.call_args.kwargs['project']==prepared['project_id']
     assert not serve.call_args.kwargs['open_browser']
+with redirect_stdout(io.StringIO()) as diagram:
+    assert main(['diagram','read','--source','A --> B']) == 0
+    assert json.loads(diagram.getvalue())['edges'][0]['points']
 assert prepare_new(Path({str(root/'new')!r}))['created']
 print('installed launcher: 12-case catalog, offline bundled article, preserved edits, view routing and templates passed')
 '''

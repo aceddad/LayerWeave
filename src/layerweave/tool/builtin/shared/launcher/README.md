@@ -14,6 +14,8 @@ layerweave view ./my-comic
 layerweave view ./project.sqlite3 --project 1
 layerweave new ./my-project --template subtitles
 layerweave help project_overview
+layerweave diagram read --source "A[角色] -->|参与| B[事件]"
+layerweave diagram generate project.sqlite3 1 12 --compact
 layerweave mcp --config ./mcp.json
 ```
 
@@ -23,16 +25,18 @@ layerweave mcp --config ./mcp.json
 
 目标目录存在但没有启动器元数据，或属于其他案例/模板时，命令会提示换个目录；不会覆盖已有文件。初次准备在同一父目录的临时目录完成，成功后移到目标位置，失败后可直接重试。MCP 仍需 `layerweave[mcp]` 可选依赖；原来的 layerweave-mcp 入口继续可用。
 
+[关系编排](../../usage/diagram/README.md)的命令输出 JSON。上例的项目 1、实体 12 需换成已有编号。省略数据库即可离线试排简写。
+
 ## uv / npm 启动
 
-Python 版本为 `0.7.10b2`，npm 版本为 `0.7.10-beta.2`。在自己的工作目录选择一种方式：
+Python 版本为 `0.7.10b3`，npm 版本为 `0.7.10-beta.3`。在自己的工作目录选择一种方式：
 
 ```powershell
-uvx layerweave@0.7.10b2 demo
-npx --yes layerweave@0.7.10-beta.2 demo
+uvx layerweave@0.7.10b3 demo
+npx --yes layerweave@0.7.10-beta.3 demo
 ```
 
-npm 自动管理运行环境，支持 Windows x64、Node.js 20+；无需预先安装 Python 或 uv，详细机制见下方 npm 运行环境。已有本地 wheel 时也可使用 `uvx --python 3.11 --from ./layerweave-0.7.10b2-py3-none-any.whl layerweave demo`。npm 使用预览通道 next，上面的明确版本命令不受通道变更影响。
+npm 自动管理运行环境，支持 Windows x64、Node.js 20+；无需预先安装 Python 或 uv，详细机制见下方 npm 运行环境。已有本地 wheel 时也可使用 `uvx --python 3.11 --from ./layerweave-0.7.10b3-py3-none-any.whl layerweave demo`。npm 使用预览通道 next，上面的明确版本命令不受通道变更影响。
 
 ## npm 运行环境
 

@@ -30,9 +30,21 @@ def main(argv=None):
         command.add_argument("--port", type=int, default=0, help="端口，0 自动选择 / port, 0 selects a free port")
         command.add_argument("--no-browser", action="store_true", help="只打印地址 / do not open a browser")
     commands.add_parser("mcp", add_help=False, help="启动可选 MCP / run optional MCP")
+    commands.add_parser("diagram", add_help=False, help="关系编排 / sketch or lay out relationships")
     help_ = commands.add_parser("help", help="现有工具的详细帮助 / detailed tool help")
     help_.add_argument("names", nargs="*")
     values = list(sys.argv[1:] if argv is None else argv)
+    if values and values[0] == "diagram":
+        try:
+            from layerweave.tool.builtin.usage.diagram.cli import main as diagram_main
+        except ModuleNotFoundError:
+            parser.exit(1, "关系编排工具未安装 / Diagram tool is not installed.\n")
+        old = sys.argv
+        try:
+            sys.argv = ["layerweave diagram", *values[1:]]
+            return diagram_main()
+        finally:
+            sys.argv = old
     # Keep MCP's argument parser and stdout protocol untouched.
     if values and values[0] == "mcp":
         try:
@@ -86,7 +98,7 @@ def main(argv=None):
         parser.exit(1, f"所需工具包未安装 / Required tool is missing: {error.name}\n")
 
 
-COMMANDS = [{"name": "launcher", "summary": "统一启动案例、已有项目、模板和 MCP；重复打开保留修改",
+COMMANDS = [{"name": "launcher", "summary": "统一启动案例、已有项目、模板、关系编排和 MCP；重复打开保留修改",
              "entrypoint": "layerweave.tool.builtin.shared.launcher.__main__:main",
              "cli": "python -X utf8 -m layerweave.tool.builtin.shared.launcher", "read_only": False,
              "input_schema": {"type": "object", "properties": {"argv": {"type": "array", "items": {"type": "string"}, "description": "CLI 参数列表；此入口不在默认 MCP 中暴露"}}},

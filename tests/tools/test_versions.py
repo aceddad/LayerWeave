@@ -61,14 +61,14 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(result["data"]["status"], "completed")
         rows = self.rows()
         expected = {"foundation", "records", "query", "editing", "history", "undo", "validation", "text",
-                    "help", "database", "skills", "keys", "versions", "exchange"}
+                    "help", "database", "skills", "keys", "versions", "exchange", "diagram"}
         self.assertEqual({row["name"] for row in rows}, {"layerweave." + name for name in expected})
-        self.assertEqual(len(rows), 14)
+        self.assertEqual(len(rows), 15)
         self.assertTrue(all(row["status"] == "online" and row["version"] for row in rows))
         self.assertEqual(next(row for row in rows if row["name"] == "layerweave.foundation")["version"], "0.6.2")
-        self.assertEqual(sum(row["kind"] == "tool" for row in rows), 13)
+        self.assertEqual(sum(row["kind"] == "tool" for row in rows), 14)
         self.assertEqual(sum(row["kind"] == "foundation" for row in rows), 1)
-        self.assertEqual(len(list(BUILTIN_ROOT.rglob("component.toml"))), 13)
+        self.assertEqual(len(list(BUILTIN_ROOT.rglob("component.toml"))), 14)
         self.assertTrue((PACKAGE_ROOT / "component.toml").is_file())
 
     def test_scan_is_static_ignores_undeclared_code_and_uses_defaults(self):

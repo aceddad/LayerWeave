@@ -24,14 +24,14 @@ class ToolLayoutTests(unittest.TestCase):
                                 "find_objects", "initialize_database", "install_skill", "manage_keys", "manage_versions", "insert_gap", "project_details", "project_overview",
                                 "query_relations", "read_history", "recheck", "set_duration", "shift_objects", "split_object",
                                 "transfer_objects", "transfer_subtree", "undo_operation", "upsert_objects", "walk_relations",
-                                "export_project", "import_project", "template_help"})
-        self.assertEqual(len(overview["items"]), 33)
+                                "export_project", "import_project", "template_help", "read_diagram", "generate_diagram"})
+        self.assertEqual(len(overview["items"]), 35)
         self.assertTrue(all(set(item) == {"name", "summary", "read_only", "cli"} for item in overview["items"]))
         groups = {}
         for command in command_help(sorted(names))["items"]:
             group = command["source"].split("/")[0]
             groups[group] = groups.get(group, 0) + 1
-        self.assertEqual(groups, {"usage": 27, "shared": 2, "developer": 4})
+        self.assertEqual(groups, {"usage": 29, "shared": 2, "developer": 4})
         self.assertFalse((ROOT / "src/layerweave/tool/builtin/view/__init__.py").exists())
         self.assertFalse((ROOT / "src/layerweave/tool/builtin/shared/mcp").exists())
 

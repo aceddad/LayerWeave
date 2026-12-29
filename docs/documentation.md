@@ -43,6 +43,7 @@
 | 检测时点、执行和新增规则 | [检测专题](../src/layerweave/tool/builtin/usage/validation/RULES.md) |
 | 汇报等级和配置覆盖 | [诊断专题](../src/layerweave/support/DIAGNOSTICS.md) |
 | 通用查询与位置工具用法 | [使用手册](../src/layerweave/tool/builtin/usage/GUIDE.md) |
+| 关系简写、画布排版和 Data 编排复制 | [关系编排工具](../src/layerweave/tool/builtin/usage/diagram/README.md) |
 | 命令声明、发现及 CLI 示例 | [命令专题](../src/layerweave/tool/builtin/shared/help/COMMANDS.md) |
 | 组件声明、版本登记与存在状态 | [版本工具](../src/layerweave/tool/builtin/developer/versions/README.md)，当前版本号和更新摘要在各组件的 component.toml |
 | 配置 help 的使用/开发模式 | [配置 help 专题](../src/layerweave/tool/builtin/shared/help/CONFIG_HELP.md) |

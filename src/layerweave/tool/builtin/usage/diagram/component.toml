@@ -1,0 +1,5 @@
+name = "layerweave.diagram"
+kind = "tool"
+version = "0.1.0"
+description = "离线编排、Data 关系图与真实关联布局"
+changes = "支持混合节点、跨项目引用、分层或列表排版和复制换号。"

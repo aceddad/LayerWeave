@@ -158,6 +158,8 @@ python -X utf8 -B -m layerweave.tool.builtin.usage.query.relations output/ai-pro
 
 ## 沿关联展开
 
+需要关联两端的原始记录时用 `walk_relations`。需要画布坐标、可编辑简写或按关系说明筛选时用[关系编排](diagram/README.md)中的 `generate_diagram`。两者的 `both` 语义不同，前者每一步都能换方向，后者从起点分别向前、向后展开。
+
 ```python
 from layerweave.tool.builtin.usage.query.walk import walk_relations
 

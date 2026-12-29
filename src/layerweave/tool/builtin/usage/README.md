@@ -28,6 +28,7 @@ DATABASE/PROJECT_ID 使用实际数据库路径和项目编号。命令 help 可
 | 看项目、查对象、查关联、汇集文字 | [使用手册](GUIDE.md) |
 | 按名字或稳定键更新对象，保留原编号 | [匹配更新](GUIDE.md#匹配更新或创建) |
 | 沿关联展开相关内容 | [关联展开](GUIDE.md#沿关联展开) |
+| 在画布上编排草图、读取 Data 图或按真实关联排版 | [关系编排](diagram/README.md) |
 | 接续新增、排列、对齐、修改时长、复制对象 | [使用手册](GUIDE.md) |
 | 查找空档 | [使用手册](GUIDE.md#空档查询) |
 | 平移、分割、插空档、跨项目复制或剪切 | [编辑说明](EDITING.md) |
@@ -76,6 +77,7 @@ Python 公共读写接口见 [API](../../../support/API.md)。实际执行例子
 - [records/](records)：CDUR 请求协议和默认实例保存。
 - [exchange/](exchange/README.md)：分层 JSON 交换、工具表数据、编号映射和场景模板。
 - [query/](query)：概览、展开、对象、关联与空档查询。
+- [diagram/](diagram/README.md) 提供关系简写、实体解析、布局与复制换号。
 - [editing/](editing)：位置、对象、子树、分割、插空档和迁移。
 - [history/](history) 与 [undo/](undo)：历史展示与撤销规划，各自独立。
 - [validation/](validation/README.md)：内容检查及复查。

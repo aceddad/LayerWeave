@@ -16,7 +16,7 @@ from layerweave.support.storage.database import SCHEMA_PATH
 
 from tests._support.paths import ROOT
 PACKAGE = ROOT / "src/layerweave"
-PACKAGES = ("usage/records", "usage/query", "usage/editing", "usage/history", "usage/undo",
+PACKAGES = ("usage/records", "usage/query", "usage/diagram", "usage/editing", "usage/history", "usage/undo",
             "usage/validation", "usage/text", "usage/exchange", "shared/help", "developer/database", "developer/skills", "developer/keys", "developer/versions")
 
 FIXTURE = '''
@@ -133,6 +133,16 @@ assert not any(n == "layerweave.tool" or n.startswith("layerweave.tool.") for n 
 
     def test_each_complete_package_works_alone(self):
         actions = {
+            "usage/diagram": '''
+from layerweave.models import Data, DataLayer
+from layerweave.tool.builtin.usage.diagram import read_diagram, generate_diagram, diagram_information
+diagram_layer = DataLayer(name="sketches")
+assert save_layer(c,p,diagram_layer)["ok"]
+data = Data(layer=diagram_layer.id, information=diagram_information(f"#{obj.id} --> A",project_id=p))
+assert save_object(c,p,data)["ok"]
+assert read_diagram(c,p,data.id)["nodes"][0]["name"] == obj.name
+assert generate_diagram(c,p,obj.id)["edges"] == []
+''',
             "usage/exchange": '''
 from layerweave.tool.builtin.usage.exchange import export_project, import_project, template_help
 assert len(template_help()["items"]) == 3
